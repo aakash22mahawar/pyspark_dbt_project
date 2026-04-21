@@ -2,30 +2,19 @@ from typing import List
 from pyspark.sql import DataFrame
 from pyspark.sql.window import Window
 from pyspark.sql.functions import *
+from delta.tables import DeltaTable
 
 
 class Transformations:
+
+    def __init__(self, spark):
+        self.spark = spark
 
     def dedup(self, df: DataFrame, dedup_cols: List[str], cdc: str):
         """
         Deduplicate records based on business keys and CDC column,
         then apply common customer transformations.
 
-        Parameters:
-        ----------
-        df : DataFrame
-            Input DataFrame
-
-        dedup_cols : List[str]
-            Columns used to identify duplicates
-
-        cdc : str
-            CDC column (typically timestamp) used to keep latest record
-
-        Returns:
-        -------
-        DataFrame
-            Deduplicated and transformed DataFrame
         """
 
         # Create composite key using dedup columns
@@ -49,21 +38,67 @@ class Transformations:
         df = df.drop("dedupKey", "dedupCounts")
 
         # Extract email domain
-        df = df.withColumn(
-            "domain",
-            split(col("email"), "@")[1]
-        )
+        if "email" in df.columns:
+            df = df.withColumn(
+                "domain",
+                split(col("email"), "@")[1]
+            )
 
         # Clean phone number (keep only digits)
-        df = df.withColumn(
-            "phone_number",
-            regexp_replace(col("phone_number"), "[^0-9]", "")
-        )
+        if "phone_number" in df.columns:
+            df = df.withColumn(
+                "phone_number",
+                regexp_replace(col("phone_number"), "[^0-9]", "")
+            )
 
         # Create full name
+        if "first_name" in df.columns:
+            df = df.withColumn(
+                "full_name",
+                concat_ws(" ", col("first_name"), col("last_name"))
+            )
+
+        return df
+
+
+    def process_timestamp(self, df: DataFrame):
+        """
+        Process timestamp column to extract date and time components. 
+        """  
+
         df = df.withColumn(
-            "full_name",
-            concat_ws(" ", col("first_name"), col("last_name"))
+            "process_timestamp",
+            date_format(current_timestamp(), "dd-MM-yyyy hh:mm:ss a")
         )
 
         return df
+    
+
+
+    def upsert(self, df: DataFrame, table_name: str, key_cols: list, cdc: str):
+        """
+        Upsert records into Delta table.
+        """
+
+        merge_condition = " AND ".join([f"src.{i} = tgt.{i}" for i in key_cols])
+
+        dlt_obj = DeltaTable.forName(
+            self.spark,
+            f"pyspark_dbt.silver.{table_name}"
+        )
+
+        (
+            dlt_obj.alias("tgt")
+            .merge(
+                df.alias("src"),
+                merge_condition
+            )
+            .whenMatchedUpdateAll(
+                condition=f"src.{cdc} >= tgt.{cdc}"
+            )
+            .whenNotMatchedInsertAll()
+            .execute()
+        )
+
+        return "Upsert records into Delta table"
+   

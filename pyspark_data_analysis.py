@@ -8,7 +8,37 @@ spark
 
 # COMMAND ----------
 
-dp = spark.read.csv(r"C:\Users\Akash\Downloads\pyspark.csv",sep=",",multiLine=True,header=True,inferSchema=True)
+df_sf = spark.read.format("csv").option("header", "true").option("inferSchema", "true").load("/Volumes/pyspark_dbt/source/source_data/temp/salesforce.csv")
+df_sf.show(5)
+
+
+# COMMAND ----------
+
+df_hub = spark.read.format("csv").option("header", "true").option("inferSchema", "true").load("/Volumes/pyspark_dbt/source/source_data/temp/hubspot.csv")
+df_hub.show(5)
+
+# COMMAND ----------
+
+print('sf_demail_count:>',df_sf.select(['email']).distinct().count(),
+      'hub_demail_count:>',
+      df_hub.select(['property_email']).distinct().count())
+
+# COMMAND ----------
+
+from pyspark.sql.functions import *
+
+sf_emails = df_sf.select(["email"]).distinct()
+
+hub_emails = df_hub.select(["property_email"]).distinct()
+
+common_emails = hub_emails.join(sf_emails, 
+                hub_emails.property_email == sf_emails.email,"inner")
+
+print("hub emails existing in sf:", common_emails.count())
+
+# COMMAND ----------
+
+ dp = spark.read.csv(r"C:\Users\Akash\Downloads\pyspark.csv",sep=",",multiLine=True,header=True,inferSchema=True)
 dp.show()
 
 # COMMAND ----------
@@ -224,4 +254,5 @@ res1 = dict(filter(lambda item: item[0] in keys_to_extract, dic.items()))
 res1
 
 # COMMAND ----------
+
 
