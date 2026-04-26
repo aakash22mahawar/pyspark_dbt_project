@@ -1,0 +1,24 @@
+version: 2
+
+sources:
+  - name: silver_source  # Logical name to reference this source in dbt
+    schema: silver       # Schema in which the table is located
+    database: pyspark_dbt   # Catalog / database name in Databricks
+    tables:
+      - name: silver_customers   # alias
+        identifier: customers   # actual table name
+
+      - name: silver_drivers   # alias
+        identifier: drivers    # actual table name 
+
+      - name: silver_locations   # alias
+        identifier: locations   # actual table name 
+
+      - name: silver_payments   # alias
+        identifier: payments    # actual table name  
+
+      - name: silver_trips   # alias
+        identifier: trips    # actual table name   
+
+      - name: silver_vehicles   # alias
+        identifier: vehicles   # actual table name  

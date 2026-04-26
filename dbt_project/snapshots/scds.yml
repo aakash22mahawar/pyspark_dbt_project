@@ -1,0 +1,62 @@
+version: 2
+
+snapshots:
+  - name: customer_dims
+    relation: source('silver_source','silver_customers')
+    config:
+      strategy: timestamp
+      updated_at: last_updated_timestamp
+      unique_key: customer_id
+      dbt_valid_to_current: "to_date('9999-12-31')"
+      invalidate_hard_deletes: true
+      target_schema: gold
+
+  - name: driver_dims
+    relation: source('silver_source','silver_drivers')
+    config:
+      strategy: timestamp
+      updated_at: last_updated_timestamp
+      unique_key: driver_id
+      dbt_valid_to_current: "to_date('9999-12-31')"
+      invalidate_hard_deletes: true
+      target_schema: gold
+
+  - name: vehicle_dims
+    relation: source('silver_source','silver_vehicles')
+    config:
+      strategy: timestamp
+      updated_at: last_updated_timestamp
+      unique_key: vehicle_id
+      dbt_valid_to_current: "to_date('9999-12-31')"
+      invalidate_hard_deletes: true
+      target_schema: gold
+
+  - name: location_dims
+    relation: source('silver_source','silver_locations')
+    config:
+      strategy: timestamp
+      updated_at: last_updated_timestamp
+      unique_key: location_id
+      dbt_valid_to_current: "to_date('9999-12-31')"
+      invalidate_hard_deletes: true
+      target_schema: gold
+
+  - name: payment_dims
+    relation: source('silver_source','silver_payments')
+    config:
+      strategy: timestamp
+      updated_at: last_updated_timestamp
+      unique_key: payment_id
+      dbt_valid_to_current: "to_date('9999-12-31')"
+      invalidate_hard_deletes: true
+      target_schema: gold
+
+  - name: trip_dims
+    relation: source('silver_source','silver_trips')
+    config:
+      strategy: timestamp
+      updated_at: last_updated_timestamp
+      unique_key: trip_id
+      dbt_valid_to_current: "to_date('9999-12-31')"
+      invalidate_hard_deletes: true
+      target_schema: gold
