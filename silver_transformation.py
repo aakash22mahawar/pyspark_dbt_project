@@ -209,3 +209,18 @@ for entity, config in entities.items():
 # MAGIC show tables;
 # MAGIC
 # MAGIC
+
+# COMMAND ----------
+
+# MAGIC %sql 
+# MAGIC DROP SCHEMA  IF EXISTS pyspark_dbt.dbt_amahawar_silver CASCADE;
+# MAGIC DROP SCHEMA IF EXISTS pyspark_dbt.default CASCADE;
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC select min(last_updated_timestamp) from trips;
+
+# COMMAND ----------
+
+
